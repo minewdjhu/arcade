@@ -1,0 +1,132 @@
+{
+ "quiz": [
+  {
+   "q": "What is 7 x 8?",
+   "options": [
+    "54",
+    "56",
+    "64",
+    "48"
+   ],
+   "answer": 1
+  },
+  {
+   "q": "Which planet is largest?",
+   "options": [
+    "Mars",
+    "Earth",
+    "Jupiter",
+    "Venus"
+   ],
+   "answer": 2
+  },
+  {
+   "q": "Lore or lie: a week has eight days.",
+   "options": [
+    "Lore",
+    "Lie"
+   ],
+   "answer": 1
+  }
+ ],
+ "caption": [
+  {
+   "q": "The worst thing to shout on stream"
+  },
+  {
+   "q": "A rejected name for a Minecraft server"
+  },
+  {
+   "q": "The streamer’s excuse for losing"
+  }
+ ],
+ "bluff": [
+  {
+   "q": "A group of flamingos is called a ___",
+   "truth": "flamboyance"
+  },
+  {
+   "q": "The dot over an i is called a ___",
+   "truth": "tittle"
+  }
+ ],
+ "impostor": [
+  [
+   "apple",
+   "pear"
+  ],
+  [
+   "castle",
+   "house"
+  ],
+  [
+   "stream",
+   "video"
+  ]
+ ],
+ "rare": [
+  {
+   "q": "Name a fruit",
+   "answers": [
+    "apple",
+    "banana",
+    "mango",
+    "kiwi",
+    "fig",
+    "quince",
+    "lychee",
+    "pear",
+    "grape",
+    "orange"
+   ]
+  },
+  {
+   "q": "Name a Minecraft mob",
+   "answers": [
+    "creeper",
+    "zombie",
+    "skeleton",
+    "pig",
+    "cow",
+    "allay",
+    "axolotl",
+    "warden",
+    "phantom",
+    "strider"
+   ]
+  }
+ ],
+ "herd": [
+  {
+   "q": "Name a pizza topping"
+  },
+  {
+   "q": "Name something that happens on every stream"
+  }
+ ],
+ "closest": [
+  {
+   "q": "How many bones are in an adult human?",
+   "answer": 206
+  },
+  {
+   "q": "What year did Minecraft fully release?",
+   "answer": 2011
+  }
+ ],
+ "draw": [
+  "creeper",
+  "microphone",
+  "horse",
+  "rocket",
+  "pizza",
+  "castle",
+  "headphones",
+  "diamond"
+ ],
+ "dub": [
+  "“You ate the last one?” as a film villain",
+  "“We are live!” in a total panic",
+  "A sports commentator watching paint dry"
+ ]
+}
