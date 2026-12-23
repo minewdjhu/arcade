@@ -1,0 +1,15 @@
+(()=>{const set=n=>{document.documentElement.style.zoom=n;try{localStorage.arcade_zoom=n}catch{}};let z=1;try{z=+localStorage.arcade_zoom||1}catch{}set(z);
+const bar=document.createElement('div');bar.style.cssText='position:fixed;right:8px;bottom:8px;display:flex;gap:4px;z-index:9';
+for(const[t,l,d]of[['A-','Smaller text',-.1],['A+','Larger text',.1]]){const b=document.createElement('button');b.textContent=t;b.ariaLabel=l;b.style.cssText='width:auto;margin:0;padding:8px 12px';b.onclick=()=>set(z=Math.min(1.5,Math.max(.8,z+d)));bar.append(b)}
+addEventListener('DOMContentLoaded',()=>document.body.append(bar))})();
+
+function equip(){try{return JSON.parse(localStorage.arcade_equip||'{}')}catch{return{}}}
+(()=>{const THEMES={'theme-ocean':{'--bg':'#04202b','--surface':'#0a3342','--s2':'#0f4153','--border':'#1c5a70'},'theme-ember':{'--bg':'#1f0d0a','--surface':'#381913','--s2':'#4a2118','--border':'#6b3325'},light:{'--bg':'#f4f6fb','--surface':'#ffffff','--s2':'#e9edf7','--border':'#c9d1e6','--text':'#111833','--dim':'#4a5578'}};
+const apply=()=>{let light=false;try{light=localStorage.arcade_light==='1'}catch{}const t=THEMES[equip().theme]||(light?THEMES.light:{}),s=document.documentElement.style;Object.keys(THEMES.light).forEach(k=>t[k]?s.setProperty(k,t[k]):s.removeProperty(k));let c;try{c=JSON.parse(localStorage.arcade_stock||'null')}catch{}['--em','--sky'].forEach((k,n)=>c?s.setProperty(k,c[n]):s.removeProperty(k))};apply();
+addEventListener('DOMContentLoaded',()=>{const b=document.createElement('button');b.textContent='Light/Dark';b.style.cssText='position:fixed;left:8px;bottom:8px;width:auto;margin:0;padding:8px 12px;z-index:9';b.onclick=()=>{try{localStorage.arcade_light=localStorage.arcade_light==='1'?'0':'1'}catch{}apply()};document.body.append(b)});
+const l=document.createElement('link');l.rel='manifest';l.href='manifest.json';document.head.append(l);const i=document.createElement('link');i.rel='apple-touch-icon';i.href='icons/'+(equip().icon||'icon')+'.png';document.head.append(i);
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})})();
+
+(()=>{const run=async()=>{const t=localStorage.mwd_token;if(!t||typeof API_BASE_URL==='undefined')return;try{const d=await(await fetch(API_BASE_URL+'/arcade/api/invites',{method:'POST',headers:{Authorization:'Bearer '+t},body:'{}'})).json(),i=(d.rows||[]).at(-1);let b=document.getElementById('invite-banner');if(!i){b&&b.remove();return}
+if(!b){b=document.createElement('a');b.id='invite-banner';b.style.cssText='position:fixed;top:8px;left:8px;right:8px;padding:12px;border-radius:10px;background:#34d399;color:#06251a;font-weight:700;text-align:center;z-index:20';document.body.append(b)}b.href='play.html?code='+i.code;b.textContent=i.from+' invited you to join their room. Tap to join.'}catch{}};
+const start=()=>{run();setInterval(run,15000)};if(typeof API_BASE_URL!=='undefined')start();else{const s=document.createElement('script');s.src='js/config.js';s.onload=start;document.head.append(s)}})();

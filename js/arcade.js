@@ -9,22 +9,25 @@ $('signout').onclick=async()=>{await fetch(B+'/api/auth/logout',{method:'POST',h
 if(mode){$('code').hidden=true;$('go').textContent='Create room';$('title').textContent='Host a game'}
 const api=(p,b={})=>fetch(B+'/arcade/api/'+p,{method:'POST',headers:auth(),body:JSON.stringify({...me,...b})}).then(r=>r.json());
 const el=(t,x)=>{const e=document.createElement(t);e.textContent=x;return e};
-$('go').onclick=async()=>{const r=await api(mode?'create':'join',{mode,cat:$('cat')?.value,name:$('name').value,code:$('code').value});if(r.error)return $('info').textContent=r.error;
-me=r;try{sessionStorage.me=JSON.stringify(me)}catch{}draw(await api('state'))};
-const send=async v=>draw(await api('send',{value:v}));
+$('go').onclick=async()=>{const r=await api(mode?'create':'join',{mode,cat:$('cat')?.value,rounds:$('rounds')?.value,pub:$('pub')?.checked,name:$('name').value,code:$('code').value});if(r.error)return $('info').textContent=r.error;
+me=r;try{sessionStorage.me=localStorage.seat=JSON.stringify(me)}catch{}draw(await api('state'))};
+const TONES={'sound-arcade':[523,659,784],'sound-bell':[1047,1319],'sound-laser':[1200,800,400],'sound-drum':[150,120]};
+function buzz(){const n=TONES[equip().sound];if(n)try{const a=new AudioContext();n.forEach((f,i)=>{const o=a.createOscillator();o.type='square';o.frequency.value=f;o.connect(a.destination);o.start(a.currentTime+i*.09);o.stop(a.currentTime+i*.09+.08)})}catch{}}
+const send=async v=>(buzz(),0)||draw(await api('send',{value:v}));
 $('next').onclick=async()=>draw(await api('next'));
 const act=async(p,b)=>draw(await api(p,b));
-function controls(s){let c=$('host');if(!c){c=el('div','');c.id='host';$('next').after(c)}const sig=JSON.stringify([s.host,s.phase,s.locked,s.kick,s.canBot,s.teamCount,s.teams]);if(c.dataset.s===sig)return;c.dataset.s=sig;c.replaceChildren(...(s.teams||[]).map(t=>el('p',t)));
+function controls(s){let c=$('host');if(!c){c=el('div','');c.id='host';$('next').after(c)}const sig=JSON.stringify([s.audience,s.members,s.botList,s.host,s.phase,s.locked,s.kick,s.canBot,s.teamCount,s.teams]);if(c.dataset.s===sig)return;c.dataset.s=sig;c.replaceChildren(...(s.teams||[]).map(t=>el('p',t)));
 if(s.phase==='lobby'&&token())fetch(B+'/api/friends',{headers:auth()}).then(r=>r.json()).then(d=>(d.friends||[]).forEach(f=>{const b=el('button','Invite '+f.username);b.onclick=()=>{act('invite',{name:f.username});b.disabled=true};c.append(b)}));
 if(!s.host)return;
 const add=(t,f)=>{const b=el('button',t);b.onclick=f;c.append(b)};
-if(s.canBot)for(const l of['easy','medium','hard'])add('Add '+l+' bot',()=>act('bot',{level:l}));if(s.phase==='lobby')add('Teams: '+(s.teamCount||'off'),()=>act('teams'));add(s.locked?'Unlock room':'Lock room',()=>act('lock'));if(s.phase==='end')add('Rematch',()=>act('rematch'));(s.kick||[]).forEach(p=>add('Remove '+p.name,()=>act('kick',{target:p.id})))}
-function draw(s){if(s.error){$('info').textContent=s.error;return}controls(s);
+add('Audience: '+(s.audience?'on':'off'),()=>act('audience'));(s.members||[]).forEach(m=>add('Switch team: '+m.name,()=>act('move',{target:m.id})));
+if(s.canBot)for(const l of s.botList)add('Add '+l+' bot',()=>act('bot',{level:l}));if(s.phase==='lobby')add('Teams: '+(s.teamCount||'off'),()=>act('teams'));add(s.locked?'Unlock room':'Lock room',()=>act('lock'));if(s.phase==='end')add('Rematch',()=>act('rematch'));(s.kick||[]).forEach(p=>add('Remove '+p.name,()=>act('kick',{target:p.id})))}
+function draw(s){if(s.error){$('info').textContent=s.error;return}controls(s);const rt={'room-neon':'#1b0b33','room-forest':'#0b2416'}[s.roomTheme];document.body.style.background=rt||'';
 $('join').hidden=true;$('title').textContent='Room '+me.code;
 $('info').textContent=s.phase==='lobby'?'Share the room code, then the host starts.':s.phase==='end'?'Game over!':s.out?'You are out. Watch the rest.':s.sent?'Locked in. Waiting for others.':'Round '+s.round;
 $('secret').textContent=s.notice?'Maintenance soon: '+s.notice:s.secret;$('q').textContent=s.prompt;
 $('next').hidden=!s.host||s.phase==='end';$('next').textContent=s.phase==='lobby'?'Start game':s.phase==='reveal'?'Next round':'Skip waiting';
-$('lines').replaceChildren(...s.lines.map(x=>el('li',x)));$('scores').replaceChildren(...s.players.map(x=>{const i=x.lastIndexOf(': '),li=el('li',x.slice(0,i));li.append(el('b',x.slice(i+2)));return li}));
+if(s.phase==='end'&&last.indexOf('end')<0)celebrate();$('lines').replaceChildren(...s.lines.map(x=>el('li',x)));$('scores').replaceChildren(...s.players.map(x=>{const i=x.lastIndexOf(': '),li=el('li',x.slice(0,i));li.append(el('b',x.slice(i+2)));return li}));
 $('mode').textContent={'classic': 'Classic quiz', 'gold': 'Gold rush', 'survival': 'Last one standing', 'caption': 'Caption Clash', 'bluff': 'Fake facts', 'impostor': 'Impostor', 'rare': 'Rare answers', 'herd': 'Community says', 'closest': 'Closest Wins', 'draw': 'Draw and guess', 'phone': 'Drawing telephone', 'dub': 'Dub Off', 'snakes': 'Snakes and ladders', 'life': 'Life journey', 'mineopoly': 'Mineopoly', 'reaction': 'Reaction Royale'}[s.mode];
 const sig=[s.phase,s.round,s.sent,s.out,s.turn,s.kind,s.media].join();if(sig===last)return;last=sig;const box=$('box');box.replaceChildren();
 $('media').replaceChildren(...(s.chain||(s.media?[{media:s.media}]:[])).map(c=>c.media?pic(c.media):el('p',c.text)));
@@ -48,5 +51,22 @@ m.ondataavailable=e=>parts.push(e.data);m.onstop=()=>{st.getTracks().forEach(t=>
 m.start();b.textContent='Stop and send';setTimeout(()=>m.state==='recording'&&m.stop(),6000)}catch{$('info').textContent='Allow microphone access, then try again.';m=null}}}
 setInterval(async()=>{if(me.id)draw(await api('state'))},1000);
 
-if(['classic','gold','survival'].includes(mode)){const c=el('select','');c.id='cat';for(const[v,t]of[['all','All questions'],['lore','Minewdjhu lore'],['general','General'],['minecraft','Minecraft']]){const o=el('option',t);o.value=v;c.append(o)}$('go').before(c)}
+if(mode&&!['phone','snakes','life','mineopoly','reaction'].includes(mode)){const c=el('select','');c.id='cat';for(const[v,t]of[['all','All questions'],['lore','Server lore'],['minewdjhu','Minewdjhu and streams'],['gaming','Gaming'],['minecraft','Minecraft'],['general','General']].concat(mode==='classic'?[['daily','Daily challenge']]:[])){const o=el('option',t);o.value=v;c.append(o)}$('go').before(c)}
 const join=new URLSearchParams(location.search).get('code');if(join)$('code').value=join.replace(/\D/g,'');
+
+if(mode){const l=el('label','Public room (anyone can find it) '),i=el('input','');i.type='checkbox';i.id='pub';l.append(i);$('go').before(l)}
+else fetch(B+'/arcade/api/rooms',{method:'POST',body:'{}'}).then(r=>r.json()).then(d=>(d.rows||[]).forEach(r=>{const b=el('button','Public '+r.mode+' room '+r.code+' ('+r.players+' in)');b.onclick=()=>$('code').value=r.code;$('go').after(b)}));
+
+let seat;try{seat=JSON.parse(localStorage.seat||'null')}catch{}
+if(seat){const b=el('button','Rejoin room '+seat.code);b.onclick=async()=>{me=seat;const s=await api('state');if(s.error){me={};localStorage.removeItem('seat');b.remove();$('info').textContent='That room has closed.';return}b.remove();draw(s)};$('go').after(b)}
+const rep=el('button','Report a player or question');rep.onclick=async()=>{if(!me.id)return $('info').textContent='Join a room first.';const text=prompt('What is wrong?');if(text){const r=await(await fetch(B+'/arcade/api/report',{method:'POST',headers:auth(),body:JSON.stringify({...me,text})})).json();$('info').textContent=r.error||'Report sent to the admins.'}};$('scores').after(rep);
+
+function celebrate(){const e=equip();buzz();
+if(e.win&&!matchMedia('(prefers-reduced-motion: reduce)').matches)for(let i=0;i<60;i++){const d=el('div','');d.style.cssText='position:fixed;top:-10px;left:'+Math.random()*100+'vw;width:8px;height:12px;pointer-events:none;background:hsl('+Math.random()*360+' 90% 60%)';document.body.append(d);d.animate([{transform:'none'},{transform:'translateY(105vh) rotate(720deg)'}],{duration:1500+Math.random()*1500}).onfinish=()=>d.remove()}}
+
+if(mode&&!['reaction','snakes','life','mineopoly','phone'].includes(mode)){const c=el('select','');c.id='rounds';for(const n of[10,5,3]){const o=el('option',n+' rounds at most');o.value=n;c.append(o)}$('go').before(c)}
+
+const GAME={classic:'quiz',gold:'quiz',survival:'quiz',caption:'caption',bluff:'bluff',impostor:'impostor',rare:'rare',herd:'herd',closest:'closest',draw:'draw',dub:'dub'}[mode];
+if(GAME){const hint={quiz:'Answers, correct one first, separated by commas',closest:'The correct number',bluff:'The true answer',rare:'At least 3 accepted answers, separated by commas',impostor:'The odd word'}[GAME],d=el('details','');d.append(el('summary','Suggest a question for this game'));
+const t=el('input',''),x=el('input',''),c=el('select',''),b=el('button','Send for review'),m=el('p','');t.placeholder=GAME==='draw'?'Word to draw':GAME==='impostor'?'Main word':'Question or prompt';x.placeholder=hint||'';x.hidden=!hint;for(const v of['general','gaming','minecraft','minewdjhu','lore']){const o=el('option',v);o.value=v;c.append(o)}
+b.onclick=async()=>{const r=await(await fetch(B+'/arcade/api/suggest',{method:'POST',headers:auth(),body:JSON.stringify({game:GAME,cat:c.value,text:t.value,extra:x.value})})).json();m.textContent=r.error||'Sent to the admins for review.'};d.append(t,x,c,b,m);($('scores').closest('section')||document.body).append(d)}
