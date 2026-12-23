@@ -40,3 +40,4 @@ function draw() {
 }
 (async () => { try { data = await Api.get("/api/players"); draw(); } catch (e) { document.getElementById("players").innerHTML = `<div class="alert error">${esc(e.message)}</div>`; } })();
 </script></body></html>
+<script src="js/arcade-ui.js"></script>
