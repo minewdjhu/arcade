@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Account | Minewdjhu</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/arcade.css"></head>
+<body>
+<div id="nav"></div>
+<main class="page">
+  <h1>Account settings</h1>
+
+  <h2 class="foldable">Appearance &amp; app</h2>
+  <div class="card">
+    <div class="opt-row"><div><strong>Colour mode</strong><div class="mini">Dark is the classic look. "Match my device" follows your phone or computer.</div></div>
+      <select id="pref-mode" style="max-width:190px"><option value="dark">Dark</option><option value="light">Light</option><option value="auto">Match my device</option></select></div>
+    <div class="opt-row"><div><strong>Reduce animations</strong><div class="mini">Stops moving borders, backgrounds and effects. Easier on the eyes and your battery.</div></div>
+      <label class="mini"><input type="checkbox" id="pref-reduce"> On</label></div>
+    <div class="opt-row"><div><strong>Bottom tab bar (phones)</strong><div class="mini">Home, Markets, Casino, Friends and Me along the bottom. "Automatic" turns it on when the site is opened from your home screen.</div></div>
+      <select id="pref-tabbar" style="max-width:190px"><option value="auto">Automatic</option><option value="on">Always on</option><option value="off">Off (top menu)</option></select></div>
+    <div class="opt-row"><div><strong>Show emojis in the top menu</strong><div class="mini">Puts an emoji next to every menu link (📈 Markets, 🎰 Casino…). Switch it off for plain text on all of them.</div></div>
+      <label><input type="checkbox" id="pref-emoji"></label></div>
+    <div class="opt-row"><div><strong>Name of the game</strong><div class="mini">Shows "Minewdjhu" or "Minewdjhu Arcade" in the menu and on the browser tab. Only changes what you see.</div></div>
+      <select id="pref-title" style="max-width:190px"><option value="stocks">Minewdjhu Arcade</option><option value="plain">Minewdjhu</option></select></div>
+    <div class="opt-row"><div><strong>Page descriptions</strong><div class="mini">The intro text under page titles. "Until I dismiss them" shows each once with a Got it button, then folds it into a small ⓘ you can tap to read it again.</div></div>
+      <span class="chip-row"><select id="pref-tips" style="max-width:210px"><option value="smart">Until I dismiss them</option><option value="always">Always show</option><option value="hidden">Keep hidden (ⓘ)</option></select><button class="btn small secondary" id="tips-reset" type="button">Show them all again</button></span></div>
+    <div class="opt-row" style="align-items:flex-start"><div><strong>Bottom tab bar shortcuts</strong><div class="mini">Pick the five pages on the bar along the bottom of your phone. Saved to your account.</div></div>
+      <div style="min-width:240px"><div id="tab-slots" class="chip-row"></div><div class="chip-row" style="margin-top:.5rem"><button class="btn small" id="tabs-save" type="button">Save shortcuts</button><button class="btn small secondary" id="tabs-reset" type="button">Reset</button></div><div class="mini" id="tabs-msg"></div></div></div>
+    <div class="opt-row"><div><strong>🔄 Refresh app</strong><div class="mini">Not seeing the latest update, or something looks stuck? This clears anything your phone has stored for the app and reloads it fresh. You stay logged in.</div></div>
+      <button class="btn small" id="refresh-app" type="button">Refresh app</button></div>
+    <div class="opt-row" id="install-row"><div><strong>📲 Recover app</strong><div class="mini" id="install-note">Deleted the app from your phone by accident? Press this to get it back on your home screen. It opens full screen like an app, no app store needed. (An app icon you pick in the Shop is applied when you reinstall.)</div><div id="install-hint"></div></div>
+      <button class="btn small" id="install-btn-account">Recover app</button></div>
+  </div>
+
+  <h2 class="foldable">Profile</h2>
+  <div id="custom-error" class="alert error hidden"></div>
+  <form class="stacked" id="custom-form">
+    <label>Display name<input type="text" id="display_name" maxlength="40"></label>
+    <label>Title<input type="text" id="title" maxlength="40" placeholder="e.g. Market Watcher"></label>
+    <label>Bio <span class="mini" id="bio-count">0 / 160</span><textarea id="bio" rows="3" maxlength="160" placeholder="A line or two about you. Plain text only."></textarea></label>
+    <label class="mini" style="display:flex;gap:.5rem;align-items:center"><input type="checkbox" id="friends_private"> Keep my friends list private (only you will see it on your profile)</label>
+    <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap"><span>🎨 Your avatar, frame, name effect, colours and backgrounds live on the Customise page, with a live preview.</span><a class="btn small" href="customise.html">Open Customise</a></div>
+    <button class="btn" type="submit">Save</button>
+  </form>
+
+  <h2 class="foldable">Discord linking</h2>
+  <div id="discord-section">Loading…</div>
+
+  <h2 class="foldable">Change username</h2>
+  <div id="name-error" class="alert error hidden"></div>
+  <div id="name-success" class="alert success hidden"></div>
+  <p class="small-text" id="name-note">Your MWD, holdings and badges all stay with you. You need your PIN, and there's a waiting period between changes.</p>
+  <form class="stacked" id="name-form">
+    <label>New username (3 to 20 letters, numbers or _)<input type="text" id="new_username" maxlength="20" autocomplete="off" required></label>
+    <label>Your PIN<input type="password" id="name_pin" inputmode="numeric" maxlength="6" autocomplete="current-password" required></label>
+    <button class="btn secondary" type="submit">Change username</button>
+  </form>
+
+  <h2 class="foldable">Change PIN</h2>
+  <div id="pin-error" class="alert error hidden"></div>
+  <div id="pin-success" class="alert success hidden"></div>
+  <form class="stacked" id="pin-form">
+    <label>Current PIN<input type="password" id="cur_pin" inputmode="numeric" maxlength="6" autocomplete="current-password" required></label>
+    <label>New 6-digit PIN<input type="password" id="new_pin" inputmode="numeric" maxlength="6" autocomplete="new-password" required></label>
+    <button class="btn secondary" type="submit">Change PIN</button>
+  </form>
+</main>
+<script src="js/config.js"></script>
+<script src="js/api.js"></script>
+<script>
+Auth.requireLogin();
+
+async function loadProfile() {
+  const p = await Api.get("/api/profile/me");
+  document.getElementById("display_name").value = p.display_name || "";
+  document.getElementById("title").value = p.title || "";
+  const ex = await Api.get("/api/profile/" + encodeURIComponent(Auth.getUsername()) + "/extras");
+  document.getElementById("bio").value = ex.bio || ""; updateBioCount();
+  document.getElementById("friends_private").checked = !!ex.friends_private;
+}
+function updateBioCount() { const t = document.getElementById("bio"); document.getElementById("bio-count").textContent = t.value.length + " / 160"; }
+document.getElementById("bio").addEventListener("input", updateBioCount);
+loadProfile();
+
+document.getElementById("custom-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const errEl = document.getElementById("custom-error");
+  clearError(errEl);
+  try {
+    await Api.post("/api/profile/customize", { display_name: document.getElementById("display_name").value.trim() || null, title: document.getElementById("title").value.trim() || null });
+    await Api.post("/api/profile/bio", { bio: document.getElementById("bio").value });
+    await Api.post("/api/profile/friends-privacy", { friends_private: document.getElementById("friends_private").checked });
+    alert("Saved!");
+    loadProfile();
+  } catch (err) { showError(errEl, err); }
+});
+
+// --- the five tab-bar shortcuts: saved to the account, so they follow you to any device ---
+(function tabEditor() {
+  let cur = [...myTabs()];
+  const box = document.getElementById("tab-slots"), msg = document.getElementById("tabs-msg");
+  function draw() {
+    box.innerHTML = cur.map((k, i) => `<select data-i="${i}" style="max-width:150px">${Object.keys(TAB_DEFS).map(t => `<option value="${t}" ${t === k ? "selected" : ""}>${TAB_DEFS[t][1]} ${TAB_DEFS[t][2]}</option>`).join("")}</select>`).join("");
+    box.querySelectorAll("select").forEach(sel => sel.onchange = () => { cur[Number(sel.dataset.i)] = sel.value; });
+  }
+  draw();
+  document.getElementById("tabs-save").onclick = async () => {
+    msg.textContent = "";
+    if (new Set(cur).size !== 5) { msg.textContent = "Pick five different pages."; return; }
+    try { const r = await Api.post("/api/profile/tabs", { tabs: cur }); const c = JSON.parse(localStorage.getItem("mwd_cx") || "{}"); c.tabs = r.tabs; localStorage.setItem("mwd_cx", JSON.stringify(c)); renderTabbar(); msg.textContent = "Saved. Your tab bar now shows these five."; }
+    catch (e) { msg.textContent = e.message; }
+  };
+  document.getElementById("tabs-reset").onclick = () => { cur = [...DEFAULT_TABS]; draw(); document.getElementById("tabs-save").click(); };
+})();
+
+// --- Refresh app: forget cached files and service workers, then reload with a fresh copy of everything ---
+document.getElementById("refresh-app").onclick = async () => {
+  const b = document.getElementById("refresh-app"); b.disabled = true; b.textContent = "Refreshing…";
+  try {
+    if ("serviceWorker" in navigator) for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister();
+    if (window.caches) for (const k of await caches.keys()) await caches.delete(k);
+    ["mwd_cx_at"].forEach(k => localStorage.removeItem(k));            // forces the account's look to be fetched again
+  } catch (e) { /* carry on and reload anyway */ }
+  location.href = location.pathname + "?fresh=" + Date.now();
+};
+
+// --- appearance preferences are stored on this device and apply straight away ---
+(function prefs() {
+  const p = Prefs.get();
+  const mode = document.getElementById("pref-mode"), red = document.getElementById("pref-reduce"), tab = document.getElementById("pref-tabbar");
+  mode.value = p.mode; red.checked = !!p.reduce; tab.value = p.tabbar;
+  const emo = document.getElementById("pref-emoji"), ttl = document.getElementById("pref-title"), tps = document.getElementById("pref-tips");
+  emo.checked = !!p.emoji; ttl.value = p.title; tps.value = p.tips;
+  emo.onchange = () => { Prefs.set({ emoji: emo.checked }); renderNav(); };
+  ttl.onchange = () => { Prefs.set({ title: ttl.value, titleSet: true }); renderNav(); document.title = document.title.replace(/Minewdjhu( Stocks)?/, ttl.value === "stocks" ? "Minewdjhu Arcade" : "Minewdjhu"); };
+  tps.onchange = () => { Prefs.set({ tips: tps.value }); };
+  document.getElementById("tips-reset").onclick = () => { Tips.reset(); Prefs.set({ tips: "smart" }); tps.value = "smart"; alert("Done. Page descriptions will show again until you dismiss them."); };
+  mode.onchange = () => Prefs.set({ mode: mode.value });
+  red.onchange = () => Prefs.set({ reduce: red.checked });
+  tab.onchange = () => Prefs.set({ tabbar: tab.value });
+  const btn = document.getElementById("install-btn-account"), hint = document.getElementById("install-hint"), note = document.getElementById("install-note");
+  if (Install.installed()) { btn.classList.add("hidden"); note.textContent = "You're already using the home-screen version. 🎉"; return; }
+  if (!Install.isMobile()) { note.textContent = "Open this site on your phone to add it to your home screen. On a computer your browser may also offer an Install button in the address bar."; btn.classList.add("hidden"); return; }
+  btn.onclick = async () => {
+    try { localStorage.removeItem("mwd_install_dismissed"); } catch (e) {}
+    const r = await Install.prompt();
+    if (r === "ios") hint.innerHTML = Install.hintHtml();
+    else if (r === "manual") hint.innerHTML = `<div class="ios-steps">Open your browser's menu (the three dots) and choose <strong>Install app</strong> or <strong>Add to Home screen</strong>.</div>`;
+  };
+  if (Install.isIOS()) hint.innerHTML = Install.hintHtml();
+})();
+
+async function loadDiscord() {
+  const el = document.getElementById("discord-section");
+  try {
+    const status = await Api.get("/api/account/link-discord");
+    if (status.linked) {
+      el.innerHTML = `<div class="alert success">Linked to Discord ID <code>${status.discord_id}</code>.</div>
+        <button class="btn secondary" onclick="unlinkDiscord()">Unlink</button>`;
+    } else {
+      el.innerHTML = `<p class="subtitle">Link your Discord account to use /balance, /profile and more right from the server.</p>
+        <button class="btn" onclick="generateCode()">Generate a link code</button><div id="code-result"></div>`;
+    }
+  } catch (e) { el.innerHTML = "Couldn't load link status."; }
+}
+loadDiscord();
+
+async function generateCode() {
+  try {
+    const r = await Api.post("/api/account/link-discord/generate");
+    document.getElementById("code-result").innerHTML = `
+      <div class="alert success" style="margin-top:0.8rem;">Your code: <strong style="font-family:var(--font-mono); font-size:1.3rem;">${r.code}</strong><br>
+      In Discord, run <code>/link ${r.code}</code> within ${r.expires_in_minutes} minutes.</div>`;
+  } catch (e) { alert(e.message); }
+}
+async function unlinkDiscord() {
+  await Api.post("/api/account/link-discord/unlink");
+  loadDiscord();
+}
+
+document.getElementById("name-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const errEl = document.getElementById("name-error"), okEl = document.getElementById("name-success");
+  clearError(errEl); okEl.classList.add("hidden");
+  try {
+    const r = await Api.post("/api/auth/change-username", { current_pin: document.getElementById("name_pin").value.trim(), new_username: document.getElementById("new_username").value.trim() });
+    localStorage.setItem(Auth.USERNAME_KEY, r.username);
+    okEl.textContent = "Done! You're now " + r.username + ".";
+    okEl.classList.remove("hidden");
+    document.getElementById("name_pin").value = ""; document.getElementById("new_username").value = "";
+    setTimeout(() => window.location.reload(), 1200);
+  } catch (err) { showError(errEl, err); }
+});
+
+document.getElementById("pin-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const errEl = document.getElementById("pin-error"), okEl = document.getElementById("pin-success");
+  clearError(errEl); okEl.classList.add("hidden");
+  try {
+    const r = await Api.post("/api/auth/change-pin", { current_pin: document.getElementById("cur_pin").value.trim(), new_pin: document.getElementById("new_pin").value.trim() });
+    okEl.textContent = "PIN changed." + (r.other_devices_signed_out ? ` You were signed out on ${r.other_devices_signed_out} other device(s).` : "");
+    okEl.classList.remove("hidden");
+    document.getElementById("new_pin").value = ""; document.getElementById("cur_pin").value = "";
+  } catch (err) { showError(errEl, err); }
+});
+</script>
+</body>
+</html>

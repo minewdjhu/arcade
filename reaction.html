@@ -1,5 +1,5 @@
-<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="style.css"><title>Play</title>
-<header class=top><div><a class=brand href=index.html><span class=mark>M</span>Minewdjhu Games</a><a class=join-link href=halloffame.html>Hall of fame</a> <a class=join-link href=blitz.html>Blitz</a> <a class=join-link href=watch.html>Watch</a> <a class=join-link href=app.html>Get the app</a> <a class=join-link href=shop.html>Shop</a> <a class=join-link href=friends.html>Friends</a> <a class=join-link href=profile.html>Player card</a> <a class=join-link href=play.html>Join a room</a></div></header>
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/cosmetics.css"><link rel="stylesheet" href="css/cosmetics-more.css"><link rel="stylesheet" href="css/arcade.css"><title>Play</title>
+<div id="nav"></div>
 <main class=page><a class=back href=index.html>All games</a><div class=layout style="margin-top:12px"><section class="card stage"><p id=mode></p><h1 id=title>Join a room</h1>
 <p>Tap as soon as the button says TAP. Tapping early scores nothing.</p>
 <p id=account><span id=who>Playing as a guest.</span> <input id=user maxlength=20 placeholder="Minewdjhu username" autocomplete=username><input id=pin type=password inputmode=numeric maxlength=6 placeholder="PIN" autocomplete=current-password><button id=signin>Sign in</button><button id=signout hidden>Sign out</button></p>
@@ -7,6 +7,6 @@
 <p id=info></p><p id=secret></p><h2 id=q></h2><div id=media></div><div id=box></div><ul id=lines></ul><button id=next hidden></button></section>
 <aside class=card><h3>Leaderboard</h3><ol id=scores></ol></aside></div></main>
 <body data-mode=reaction>
-<script src=js/config.js></script>
+<script src=js/config.js></script><script src=js/api.js></script>
 <script src=js/arcade.js></script>
 <script src=js/a11y.js></script>

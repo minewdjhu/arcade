@@ -1,7 +1,133 @@
-<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="style.css"><title>Play</title>
-<header class=top><div><a class=brand href=index.html><span class=mark>M</span>Minewdjhu Games</a><a class=join-link href=halloffame.html>Hall of fame</a> <a class=join-link href=blitz.html>Blitz</a> <a class=join-link href=watch.html>Watch</a> <a class=join-link href=app.html>Get the app</a> <a class=join-link href=shop.html>Shop</a> <a class=join-link href=friends.html>Friends</a> <a class=join-link href=profile.html>Player card</a> <a class=join-link href=play.html>Join a room</a></div></header>
-<main class=page><a class=back href=index.html>All games</a><section class=card><h1>Shop</h1><p id=bal></p><p id=info></p><h2>Convert tickets (10 tickets = 1 MWD)</h2><input id=amt inputmode=numeric placeholder="Tickets"><button id=convert>Convert</button><button id=collect hidden>Collect approved MWD</button><h2>Arcade shelf</h2><div id=shelf></div><h3>Themes, effects, sounds and icons</h3><div id=items></div><h3>Or buy arcade items with MWD</h3><div id=mwdarcade></div><h2>MWD shop (shared with the stock site)</h2><input id=note placeholder="Message, for items that ask for one"><div id=mwd></div><h2>Stock site styles (shared with your stock account)</h2><div id=styles></div><h2>Ticket history</h2><label><input type=checkbox id=public style="width:auto"> Let other players see my ticket history</label><ul id=hist></ul></section></main>
-<body data-page=shop>
-<script src=js/config.js></script>
-<script src=js/pages.js></script>
-<script src=js/a11y.js></script>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shop | Minewdjhu</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/arcade.css"></head>
+<body>
+<div id="nav"></div>
+<main class="page">
+  <h1>🛍️ Shop</h1>
+  <p class="lede">Spend your MWD on small, fun perks from the stream. They're personal touches, nothing that changes how the stream runs. After you buy, Jack fulfils it and you'll get a notification.</p>
+  <div id="error" class="alert error hidden"></div><div id="success" class="alert success hidden"></div>
+  <div class="tabs" id="shop-tabs"><button class="active" data-tab="cx">🎨 Customisation</button><button data-tab="perks">🎁 Stream perks</button></div>
+  <div id="items" class="cards-grid hidden">Loading…</div>
+  <div id="cx-panel">
+    <p class="subtitle tip" data-tip-id="shop-cx">Make your profile and the whole site your own. These are coded styles, nothing to download, and they're yours to keep. Buying them takes MWD out of the economy. You can also gift one to a friend (one gift a day).</p>
+    <div class="pill-row" id="cx-kinds"></div>
+    <div class="row-between" style="margin:.6rem 0"><label class="chip-toggle" id="cx-owned-chip"><input type="checkbox" id="cx-owned-only"> Show only what I own</label><span class="mini" id="cx-gifts"></span></div>
+    <div id="cx-grid" class="grid cols-4">Loading…</div>
+    <div style="text-align:center;margin-top:1rem"><button class="btn secondary hidden" id="cx-more">Show more</button></div>
+  </div>
+  <div id="orders-wrap" class="hidden"><h2>Your orders</h2>
+    <table><thead><tr><th>Item</th><th>Paid</th><th>Your message</th><th>Status</th><th>When</th></tr></thead><tbody id="orders"></tbody></table></div>
+</main>
+<script src="js/config.js"></script>
+<script src="js/api.js"></script>
+<script>
+const statusLabel = { pending: "⏳ Waiting for Jack", fulfilled: "✅ Done", refunded: "↩️ Refunded" };
+function itemCard(i) {
+  const blocked = i.sold_out ? "Sold out" : i.limit_reached ? "You have the max" : null;
+  return `<div class="card item-card">
+    <div class="emoji">${esc(i.emoji)}</div><h3 style="margin:0;">${esc(i.name)}</h3>
+    <p class="subtitle desc" style="margin:0;" title="${esc(i.description)}">${esc(i.description)}</p>
+    <div class="small-text">${i.stock !== null ? `${i.stock} left` : "Unlimited"}${i.per_user_limit ? ` &middot; max ${i.per_user_limit} each` : ""}${i.bought_by_me ? ` &middot; you own ${i.bought_by_me}` : ""}</div>
+    ${i.needs_note && !blocked && Auth.isLoggedIn() ? `<input id="note-${i.id}" maxlength="300" placeholder="${esc(i.note_prompt || "Your message")}">` : ""}
+    <div class="card-row price-row" style="margin:0;"><span class="price">${money(i.price)} MWD</span>
+      ${blocked ? `<button class="btn secondary" disabled>${blocked}</button>`
+        : Auth.isLoggedIn() ? `<button class="btn" onclick="buy(${i.id}, ${i.needs_note})">Buy</button>` : `<a class="btn" href="login.html">Log in to buy</a>`}</div></div>`;
+}
+async function load() {
+  try {
+    document.getElementById("items").innerHTML = (await Api.get("/api/shop")).map(itemCard).join("") || `<div class="card">The shop is empty right now.</div>`;
+    if (Auth.isLoggedIn()) {
+      const o = await Api.get("/api/shop/orders");
+      document.getElementById("orders-wrap").classList.toggle("hidden", !o.length);
+      document.getElementById("orders").innerHTML = o.map(x => `<tr><td>${esc(x.item_name)}</td><td class="price">${money(x.price_paid)}</td><td>${esc(x.note || "")}</td><td>${statusLabel[x.status] || x.status}${x.admin_note ? `<div class="small-text">${esc(x.admin_note)}</div>` : ""}</td><td>${new Date(x.created_at + "Z").toLocaleString()}</td></tr>`).join("");
+    }
+  } catch (e) { showError(document.getElementById("error"), e); }
+}
+async function buy(id, needsNote) {
+  const errEl = document.getElementById("error"), okEl = document.getElementById("success");
+  clearError(errEl); okEl.classList.add("hidden");
+  const note = needsNote ? (document.getElementById(`note-${id}`) || {}).value || "" : "";
+  try {
+    const r = await Api.post(`/api/shop/${id}/buy`, { note });
+    okEl.textContent = `Bought: ${r.item}. Jack will sort it out, and you'll get a notification.`; okEl.classList.remove("hidden");
+    load();
+  } catch (e) { showError(errEl, e); }
+}
+
+// ---------------- Customisation tab ----------------
+const KIND_NAMES = { avatar: "Avatars", border: "Frames", background: "Card backgrounds", theme: "Colour themes", name_fx: "Name effects", site_bg: "Site backgrounds", app_icon: "App icons" };
+let CX = null, cxKind = "avatar", cxShown = 12, friendsCache = null;
+function cxPreview(i) {
+  if (i.kind === "avatar") return `<div class="cx-swatch">${cxAvatar(i.value, "?", 52)}</div>`;
+  if (i.kind === "border") return `<div class="cx-swatch ${cxCard(i.value, "default")}" style="border-radius:12px">Frame</div>`;
+  if (i.kind === "background") return `<div class="cx-swatch ${cxCard("default", i.value)}" style="color:#fff;text-shadow:0 1px 4px #0008">Card</div>`;
+  if (i.kind === "name_fx") return `<div class="cx-swatch" style="font-size:1.2rem">${cxName("Your name", i.value)}</div>`;
+  if (i.kind === "app_icon") return `<div class="cx-swatch"><img src="icons/app-${esc(i.value)}-192.png" alt="" style="height:60px;border-radius:13px"></div>`;
+  if (i.kind === "theme") { const c = THEME_COLORS[i.value] || ["#34d399", "#38bdf8"]; return `<div class="cx-swatch" style="background:linear-gradient(135deg,${c[0]},${c[1]});color:#04121d">Aa</div>`; }
+  return `<div class="sbg-prev" data-sbg="${esc(i.value)}"></div>`;
+}
+function cxItem(i) {
+  return `<div class="card cx-card"><div>${cxPreview(i)}</div>
+    <div><strong>${esc(i.label)}</strong><div class="rar rar-${i.rarity}">${esc(i.rarity)}</div></div>
+    <div class="row-between"><span class="price">${money(i.price)} MWD</span>${i.owned ? `<span class="badge-pill healthy">Owned</span>` : `<button class="btn small" onclick="cxBuy('${i.key}')">Buy</button>`}</div>
+    <div class="row-between"><a class="link-btn" href="customise.html?kind=${i.kind}&v=${encodeURIComponent(i.value)}">👁 Try it on</a>${CX.gifts_enabled ? `<button class="link-btn" onclick="cxGiftOpen('${i.key}', this)">🎁 Gift</button>` : ""}</div></div>`;
+}
+function cxRender() {
+  const only = document.getElementById("cx-owned-only").checked;
+  document.getElementById("cx-kinds").innerHTML = Object.keys(KIND_NAMES).map(k => `<button class="btn small ${k === cxKind ? "" : "secondary"}" onclick="cxKind='${k}';cxShown=12;cxRender()">${KIND_NAMES[k]}</button>`).join("");
+  const list = CX.items.filter(i => i.kind === cxKind && (!only || i.owned)).sort((a, b) => a.price - b.price);
+  document.getElementById("cx-grid").innerHTML = list.slice(0, cxShown).map(cxItem).join("") || `<div class="card">Nothing here yet.</div>`;
+  const more = document.getElementById("cx-more"); more.classList.toggle("hidden", list.length <= cxShown);
+  more.textContent = `Show more (${list.length - cxShown} left)`;
+  document.getElementById("cx-gifts").textContent = CX.gifts_enabled ? `Gifts left today: ${CX.gifts_left}` : "";
+}
+async function cxLoad() {
+  if (!Auth.isLoggedIn()) { document.getElementById("cx-grid").innerHTML = `<div class="card"><a href="login.html">Log in</a> to browse and buy customisations.</div>`; return; }
+  try { CX = await Api.get("/api/cosmetics"); if (!CX.enabled) { document.getElementById("cx-grid").innerHTML = `<div class="card">The customisation shop is closed right now.</div>`; return; } cxRender(); }
+  catch (e) { showError(document.getElementById("error"), e); }
+}
+async function cxBuy(key) {
+  const errEl = document.getElementById("error"), okEl = document.getElementById("success"); clearError(errEl);
+  const it = CX.items.find(i => i.key === key);
+  if (!confirm(`Buy ${it.label} for ${money(it.price)} MWD?`)) return;
+  try {
+    await Api.post("/api/cosmetics/buy", { key }); refreshBalance(); await cxLoad();
+    okEl.innerHTML = `${esc(it.label)} is yours! <button class="btn small" id="eq-now" style="margin-left:.5rem">Equip it now</button> <a class="link-btn" href="customise.html?kind=${it.kind}&v=${encodeURIComponent(it.value)}">or preview it first</a>`;
+    okEl.classList.remove("hidden");
+    document.getElementById("eq-now").onclick = async () => { try { await Api.post("/api/cosmetics/equip", { kind: it.kind, value: it.value }); await syncCosmetics(true); okEl.textContent = `${it.label} equipped!${it.kind === "app_icon" ? " To see it on your phone: Account, then Recover app." : ""}`; } catch (e) { showError(errEl, e); } };
+  }
+  catch (e) { showError(errEl, e); }
+}
+async function cxGiftOpen(key, btn) {
+  const errEl = document.getElementById("error"); clearError(errEl);
+  if (!friendsCache) { try { friendsCache = (await Api.get("/api/friends")).friends || []; } catch (e) { showError(errEl, e); return; } }
+  if (!friendsCache.length) { showError(errEl, new Error("Add a friend first. Gifts only go to friends.")); return; }
+  const box = btn.parentElement;
+  box.innerHTML = `<select id="gift-to-${key.replace(/[^a-z0-9]/gi, "_")}">${friendsCache.map(f => `<option value="${esc(f.username)}">${esc(f.display_name || f.username)}</option>`).join("")}</select>
+    <button class="btn small" style="margin-top:.4rem" onclick="cxGift('${key}')">Send gift</button>`;
+}
+async function cxGift(key) {
+  const errEl = document.getElementById("error"), okEl = document.getElementById("success"); clearError(errEl);
+  const to = document.getElementById("gift-to-" + key.replace(/[^a-z0-9]/gi, "_")).value; const it = CX.items.find(i => i.key === key);
+  if (!confirm(`Gift ${it.label} to ${to} for ${money(it.price)} MWD?`)) return;
+  try { const r = await Api.post("/api/cosmetics/gift", { key, username: to }); okEl.textContent = `🎁 Sent to ${r.to}!`; okEl.classList.remove("hidden"); refreshBalance(); await cxLoad(); }
+  catch (e) { showError(errEl, e); }
+}
+document.getElementById("cx-more").onclick = () => { cxShown += 12; cxRender(); };
+document.getElementById("cx-owned-only").onchange = () => { cxShown = 12; cxRender(); };
+document.querySelectorAll("#shop-tabs button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("#shop-tabs button").forEach(x => x.classList.toggle("active", x === b));
+  const cx = b.dataset.tab === "cx";
+  document.getElementById("items").classList.toggle("hidden", cx); document.getElementById("orders-wrap").classList.toggle("hidden", cx || document.getElementById("orders").children.length === 0);
+  document.getElementById("cx-panel").classList.toggle("hidden", !cx); if (cx && !CX) cxLoad();
+  history.replaceState(null, "", cx ? "#customisation" : "#perks");
+});
+if (location.hash === "#perks") document.querySelector('#shop-tabs button[data-tab="perks"]').click(); else cxLoad();
+load();
+</script></body></html>
