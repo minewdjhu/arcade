@@ -24,7 +24,11 @@ const main=(p,body)=>fetch(API_BASE_URL+'/api/friends'+p,{method:body?'POST':'GE
 async function friends(){if(!localStorage.mwd_token)return $('info').textContent='Sign in on a game page or the stock site first.';
 const d=await main(''),h=await api('h2h'),i=await api('invites');
 $('inv').replaceChildren(...(i.rows||[]).map(x=>{const a=el('a',x.from+' invited you to '+x.mode+'. Join room '+x.code);a.href='play.html?code='+x.code;return a}));
-$('list').replaceChildren(...(d.incoming||[]).map(x=>{const b=el('button','Accept '+x.username);b.onclick=async()=>{await main('/requests/'+x.id+'/accept',{});friends()};return b}),...(d.friends||[]).flatMap(x=>{const b=el('button',x.username+': view tickets'),out=el('p','');b.onclick=async()=>{const r=await api('history',{name:x.username});out.textContent=r.error||r.rows.map(h=>h.why+' '+h.n).join(', ')||'No history yet.'};return[b,out]}));
+const who=await Promise.all((d.friends||[]).map(x=>fetch(API_BASE_URL+'/api/profile/'+encodeURIComponent(x.username),{headers:{Authorization:'Bearer '+localStorage.mwd_token}}).then(r=>r.json()).catch(()=>({}))));
+const people=(d.friends||[]).filter((x,n)=>!who[n].is_bot);
+const tile=(...k)=>{const c=el('div','');c.className='card friend';c.append(...k);return c};
+$('list').replaceChildren(...(d.incoming||[]).map(x=>{const b=el('button','Accept');b.onclick=async()=>{await main('/requests/'+x.id+'/accept',{});friends()};return tile(el('strong','📨 '+x.username),b)}),...people.map(x=>{const b=el('button','View tickets'),out=el('p','');b.onclick=async()=>{const r=await api('history',{name:x.username});out.textContent=r.error||r.rows.map(h=>h.why+' '+h.n).join(', ')||'No history yet.'};return tile(el('strong',(x.emoji||'👤')+' '+x.username),el('small',x.level_name||''),b,out)}));
+if(!$('list').children.length)$('list').replaceChildren(el('p','No friends yet. Send a request above.'));
 $('h2h').replaceChildren(...(h.rows||[]).map(v=>(()=>{const li=el('li',v.name+': '+v.title+'. Won '+v.w+', lost '+v.l+', drew '+v.d),m=el('meter','');m.max=v.w+v.l||1;m.value=v.w;m.style.width='100%';li.append(m);return li})()))}
 const stock=(p,body)=>fetch(API_BASE_URL+'/api/'+p,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+localStorage.mwd_token,'Content-Type':'application/json'},body:body&&JSON.stringify(body)}).then(r=>r.json());
 const btn=(t,f)=>{const b=el('button',t);b.onclick=f;return b};

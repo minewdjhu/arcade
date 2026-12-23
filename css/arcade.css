@@ -8,3 +8,18 @@
 .badge{opacity:.55}.badge.got{opacity:1;border-color:#34d399}
 .hero-arcade{padding:28px;border:1px solid var(--border);border-radius:18px;background:var(--surface);margin-bottom:20px}
 .ranks li{padding:10px 0;border-bottom:1px solid var(--border)}
+
+.page{max-width:1040px;margin:0 auto}
+.page-head{display:flex;gap:16px;align-items:center;padding:22px;margin-bottom:18px;border-radius:18px;border:1px solid var(--border);background:linear-gradient(120deg,rgba(52,211,153,.18),rgba(167,139,250,.18))}
+.page-head>span,.big{font-size:2.2rem}.page-head h1,.page-head p{margin:0}
+.page .card{padding:20px}.page .card input,.page .card select{margin:6px 8px 6px 0;max-width:100%}
+.page .card h2{margin:22px 0 8px;font-size:1.15rem}.page .card button{margin:4px 6px 4px 0}
+.portal{display:block;color:inherit;text-decoration:none}.portal:hover{border-color:#34d399}.portal h3{margin:8px 0 4px}
+.friend{display:flex;flex-direction:column;gap:8px}
+.subtabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}.subtabs a{padding:8px 14px;border:1px solid var(--border);border-radius:99px;text-decoration:none}.subtabs a.current{border-color:#34d399;background:rgba(52,211,153,.14)}
+.badge-card{margin:0;padding:18px}:has(>.badge-card){display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:20px}
+.tiles{gap:18px}.badge{min-height:80px}
+.stage{min-height:320px}#box{display:grid;gap:10px;margin:12px 0}#join{display:flex;flex-wrap:wrap;gap:8px;padding:16px;border:1px dashed var(--border);border-radius:14px}
+#scores:empty::after{content:"Players appear here once the room starts.";opacity:.6}#rows:empty::after{content:"No scores yet. Play a game to get on the board.";opacity:.6}#hall:empty::after{content:"No champions yet. The first season is still running.";opacity:.6}#inv:empty::after,#h2h:empty::after{content:"Nothing here yet.";opacity:.6}
+.tiles{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+#account #user,#account #pin,#account #signin{display:none}
