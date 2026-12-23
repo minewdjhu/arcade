@@ -1,0 +1,10 @@
+.page{max-width:1040px;margin:0 auto;padding:24px 16px 80px}
+.page .card{margin-bottom:14px}
+.tiles,#shelf,#items,#mwdarcade,#mwd,#styles,#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin:12px 0}
+#shelf button,#items button,#mwdarcade button,#mwd button,#styles button,#list button{min-height:76px;border-radius:14px;white-space:normal}
+.banner{padding:24px;border-radius:18px;background:linear-gradient(120deg,#0f766e,#4338ca);color:#fff}
+.banner h2,.banner p{margin:0 0 8px;color:#fff}.banner progress{width:100%}
+.stat small{display:block;opacity:.7}.stat strong{font:600 1.5rem "JetBrains Mono",monospace}
+.badge{opacity:.55}.badge.got{opacity:1;border-color:#34d399}
+.hero-arcade{padding:28px;border:1px solid var(--border);border-radius:18px;background:var(--surface);margin-bottom:20px}
+.ranks li{padding:10px 0;border-bottom:1px solid var(--border)}
